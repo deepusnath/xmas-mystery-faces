@@ -319,6 +319,9 @@ async function loadPeople(){
   const roster=(window.ROSTER||[]).map((r,i)=>{const id=r.id||('r'+i);return Object.assign({id,name:r.name||(r.n?dec(r.n):''),num:r.num||i+1,include:r.include!==false,src:r.file,url:r.file,pos:r.pos,fromRoster:true},ov[id]||{})});
   S.people=[...roster,...rows.map(r=>({...r,url:URL.createObjectURL(r.blob)}))];
   S.source=rows.length?'setup':'roster';
+  // show playable people as 1..N with no gaps
+  const inc=S.people.filter(p=>p.include&&p.name).sort((a,b)=>a.num-b.num);inc.forEach((p,i)=>p.num=i+1);
+  let k=inc.length;S.people.filter(p=>!(p.include&&p.name)).sort((a,b)=>a.num-b.num).forEach(p=>p.num=++k);
 }
 const playable=()=>S.people.filter(p=>p.include&&p.name&&p.name.trim()).sort((a,b)=>a.num-b.num);
 
