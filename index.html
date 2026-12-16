@@ -102,6 +102,9 @@ header.top .spacer{flex:1}
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .gift .cost{position:absolute;right:5%;top:5%;z-index:3;background:#fff8e6;color:#7a1020;border-radius:6px;padding:1px 6px;
   font-weight:800;font-size:clamp(10px,1.4vw,15px);box-shadow:0 1px 2px rgba(0,0,0,.4);transform:rotate(6deg)}
+.gift .bn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:99px;display:flex;align-items:center;justify-content:center;
+  background:#fff8e6;color:#7a0d12;font-family:Montserrat,Arial,sans-serif;font-weight:800;font-size:clamp(13px,2vw,24px);box-shadow:0 2px 4px rgba(0,0,0,.45),0 0 0 2px #c18a25}
+.gift .cost{font-size:clamp(9px,1.1vw,13px)!important}
 .gift:hover{filter:brightness(1.15)}
 .gift.locked{cursor:not-allowed;filter:grayscale(.6) brightness(.7)}
 .gift.opening{animation:pop .55s ease forwards;pointer-events:none}
@@ -432,7 +435,8 @@ function startRound(p){
     const [col,rib]=GIFT[(r*7+c*3)%GIFT.length];
     g.style.setProperty('--g',`linear-gradient(135deg,${col},${shade(col,-18)})`);g.style.setProperty('--r',rib);
     g.dataset.cost=cost;
-    g.innerHTML=`<div class="bow"></div><div class="cost">−${cost}</div>`;
+    g.dataset.n=r*n+c+1;
+    g.innerHTML=`<div class="bow"></div><div class="bn">${r*n+c+1}</div><div class="cost">−${cost}</div>`;
     g.onclick=()=>openBox(g);
     bx.appendChild(g);
   }
