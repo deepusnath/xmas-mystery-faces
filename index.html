@@ -4,24 +4,33 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa Faces · Who's Under the Wrapping?</title>
+<title>FAYA Christmas · Who's Under the Wrapping?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --night:#0b1a2b; --night2:#12263d; --pine:#0f5132; --pine2:#1b7a4b;
+  --night:#45060a; --night2:#7a0d12; --pine:#0f5132; --pine2:#1b7a4b;
   --berry:#c8102e; --berry2:#8f0b20; --gold:#f2c14e; --gold2:#d99a1e;
   --snow:#f7f9fc; --ink:#13202f; --muted:#9fb3c8;
   --radius:14px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-html{background:#0b1a2b}
+html{background:#45060a}
 body{
-  font-family: "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+  font-family: "Montserrat","Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
   color:var(--snow);
-  background: radial-gradient(1200px 700px at 50% -10%, #1d3c5e 0%, var(--night2) 45%, var(--night) 100%) fixed;
+  background: radial-gradient(1300px 800px at 50% -5%, #a3181e 0%, #7a0d12 42%, #45060a 100%) fixed;
   overflow-x:hidden;
 }
-h1,h2,h3,.display{font-family:"Georgia","Times New Roman",serif;letter-spacing:.3px}
+h1,h2,h3,.display{font-family:"Cinzel","Trajan Pro","Georgia",serif;letter-spacing:.5px}
+.gold{background:linear-gradient(180deg,#fff4c8 0%,#f3cd63 38%,#c18a25 70%,#f6da86 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(50,10,0,.55))}
+.logo{height:clamp(44px,6vw,72px);display:block}
+.kicker{font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:clamp(11px,1.2vw,14px);color:#fff;opacity:.92}
+.deco{position:fixed;pointer-events:none;z-index:0;width:clamp(180px,24vw,360px)}
+.deco.tl{left:0;top:0}
+.deco.tr{right:0;top:0;transform:scaleX(-1)}
+.tree{display:block;width:100%;max-width:300px;margin:14px auto -8px}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:.6em 1.2em;font-weight:600}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#3a2600;box-shadow:0 3px 0 #9b6a0c}
@@ -35,18 +44,18 @@ select option{color:#000}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:18px 22px 60px}
 header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-header.top h1{margin:0;font-size:clamp(26px,3.4vw,42px);line-height:1.05}
+header.top h1{margin:2px 0 0;font-size:clamp(26px,3.6vw,46px);line-height:1.05}
 header.top h1 small{display:block;font-size:.45em;color:var(--gold);font-family:inherit;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
 header.top .spacer{flex:1}
 .garland{height:14px;margin:6px 0 18px;background:
-  radial-gradient(circle at 10px 7px,var(--berry) 5px,transparent 6px) 0 0/40px 14px,
+  radial-gradient(circle at 10px 7px,#fff2c0 4px,transparent 6px) 0 0/40px 14px,
   radial-gradient(circle at 30px 7px,var(--gold) 5px,transparent 6px) 0 0/40px 14px,
-  linear-gradient(transparent 6px,var(--pine2) 6px,var(--pine2) 8px,transparent 8px);
+  linear-gradient(transparent 6px,#c18a25 6px,#c18a25 7px,transparent 7px);
   opacity:.9}
 .screen{display:none}
 .screen.active{display:block;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.panel{background:rgba(9,20,34,.72);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:18px;backdrop-filter:blur(4px)}
+.panel{background:rgba(48,4,8,.62);border:1px solid rgba(242,193,78,.35);border-radius:var(--radius);padding:18px;backdrop-filter:blur(4px)}
 .muted{color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
@@ -105,7 +114,7 @@ header.top .spacer{flex:1}
 .boxes.revealed .gift{animation:pop .6s ease forwards;pointer-events:none}
 .hud{display:flex;flex-direction:column;gap:14px}
 .points{text-align:center}
-.points .big{font-family:Georgia,serif;font-size:64px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #7a540b}
+.points .big{font-family:Cinzel,Georgia,serif;font-size:64px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #7a540b}
 .points .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
 .points .bar>div{height:100%;background:linear-gradient(90deg,var(--berry),var(--gold));transition:width .4s}
 .legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:13px}
@@ -117,11 +126,11 @@ header.top .spacer{flex:1}
 .feedback.bad{color:#ff8a8a}
 .feedback.good{color:#8dffb0}
 .history{font-size:13px;color:var(--muted);max-height:120px;overflow:auto}
-.result{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(3,8,15,.72)}
+.result{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(25,2,4,.75)}
 .result.show{display:flex;animation:fade .3s}
-.result .card{background:linear-gradient(180deg,#14304d,#0c1d30);border:2px solid var(--gold);border-radius:20px;padding:26px 30px;text-align:center;max-width:460px;width:92%}
+.result .card{background:radial-gradient(circle at 50% 0%,#a3181e,#5a080c);border:2px solid var(--gold);border-radius:20px;padding:26px 30px;text-align:center;max-width:460px;width:92%}
 .result .card img{width:210px;height:210px;object-fit:cover;border-radius:50%;border:6px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.result .card h2{font-size:36px;margin:.3em 0 .1em}
+.result .card h2{font-size:36px;margin:.3em 0 .1em;color:#f6d77e}
 .result .card .pts{font-size:22px;color:var(--gold);font-weight:700}
 
 /* ---------- Setup ---------- */
@@ -146,10 +155,13 @@ kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:1
 <body>
 <canvas id="snow"></canvas>
 <canvas id="confetti"></canvas>
+<img class="deco tl" src="assets/pine-corner.png" alt="">
+<img class="deco tr" src="assets/pine-corner.png" alt="">
 
 <div class="app">
   <header class="top">
-    <h1><small>The Office Christmas Mystery</small>Who's Under the Wrapping?</h1>
+    <img class="logo" src="assets/faya-logo.png" alt="FAYA">
+    <div><div class="kicker">Christmas Celebration at FAYA</div><h1 class="gold">Who's Under the Wrapping?</h1></div>
     <div class="spacer"></div>
     <button class="btn-ghost" data-go="home" id="navHome">🎄 Board</button>
     <button class="btn-ghost" data-go="setup" id="navSetup">🎁 Host setup</button>
@@ -161,7 +173,7 @@ kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:1
     <div class="home-grid">
       <div class="panel">
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
-          <h2 style="margin:0;font-size:26px">Pick a number</h2>
+          <h2 class="gold" style="margin:0;font-size:28px">Pick a number</h2>
           <span class="muted small" id="leftCount"></span>
         </div>
         <div class="numbers" id="numbers"></div>
@@ -173,7 +185,7 @@ kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:1
         </div>
       </div>
       <div class="panel scoreboard">
-        <h3>🏆 Scoreboard</h3>
+        <h3 class="gold">Scoreboard</h3>
         <div id="teams"></div>
         <div class="row" style="margin-top:10px">
           <input id="newTeam" placeholder="Add a team or player" style="flex:1;min-width:0">
@@ -183,6 +195,7 @@ kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:1
         <div class="row" style="margin-top:8px">
           <button class="btn-ghost small" id="resetGame">Reset scores &amp; numbers</button>
         </div>
+        <img class="tree" src="assets/tree.png" alt="">
       </div>
     </div>
   </section>
@@ -339,7 +352,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 /* ============================================================
    HOME
    ============================================================ */
-const ORN=['#c8102e','#1b7a4b','#d99a1e','#2a6fb0','#8e2bb0','#c8102e','#0f8f7a'];
+const ORN=['#c8102e','#d99a1e','#1b6b3a','#9e0f1f','#e0b04a','#0f5132'];
 function renderHome(){
   const list=playable();
   const wrap=document.getElementById('numbers');wrap.innerHTML='';
@@ -389,7 +402,7 @@ document.getElementById('resetGame').onclick=()=>{
 /* ============================================================
    ROUND
    ============================================================ */
-const GIFT=[['#c8102e','#f2c14e'],['#1b7a4b','#c8102e'],['#f2c14e','#c8102e'],['#2a6fb0','#f7f9fc'],['#f7f9fc','#c8102e'],['#7b2cbf','#f2c14e'],['#0f5132','#f2c14e']];
+const GIFT=[['#c8102e','#f2c14e'],['#1b6b3a','#f2c14e'],['#e0b04a','#b30f22'],['#9e0f1f','#f6dc8a'],['#f3e6c4','#c8102e'],['#0f5132','#e0b04a'],['#d6a13a','#7a0d12']];
 function costFor(r,c,n){
   const s=S.settings, m=(n-1)/2;
   const ring=Math.max(Math.abs(r-m),Math.abs(c-m));      // 0 (or .5) at centre … m at edge
