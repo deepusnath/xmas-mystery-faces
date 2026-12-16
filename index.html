@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa Faces · Who's Under the Wrapping?</title>
+<style>
+:root{
+  --night:#0b1a2b; --night2:#12263d; --pine:#0f5132; --pine2:#1b7a4b;
+  --berry:#c8102e; --berry2:#8f0b20; --gold:#f2c14e; --gold2:#d99a1e;
+  --snow:#f7f9fc; --ink:#13202f; --muted:#9fb3c8;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:#0b1a2b}
+body{
+  font-family: "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+  color:var(--snow);
+  background: radial-gradient(1200px 700px at 50% -10%, #1d3c5e 0%, var(--night2) 45%, var(--night) 100%) fixed;
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:"Georgia","Times New Roman",serif;letter-spacing:.3px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:.6em 1.2em;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#3a2600;box-shadow:0 3px 0 #9b6a0c}
+.btn-red{background:linear-gradient(180deg,#e2283f,var(--berry2));color:#fff;box-shadow:0 3px 0 #5e0614}
+.btn-green{background:linear-gradient(180deg,var(--pine2),var(--pine));color:#fff;box-shadow:0 3px 0 #08311e}
+.btn-ghost{background:rgba(255,255,255,.08);color:var(--snow);border:1px solid rgba(255,255,255,.18)}
+.btn-ghost:hover{background:rgba(255,255,255,.15)}
+input,select{font:inherit;padding:.55em .8em;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--snow)}
+input::placeholder{color:#8aa0b8}
+select option{color:#000}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:18px 22px 60px}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+header.top h1{margin:0;font-size:clamp(26px,3.4vw,42px);line-height:1.05}
+header.top h1 small{display:block;font-size:.45em;color:var(--gold);font-family:inherit;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+header.top .spacer{flex:1}
+.garland{height:14px;margin:6px 0 18px;background:
+  radial-gradient(circle at 10px 7px,var(--berry) 5px,transparent 6px) 0 0/40px 14px,
+  radial-gradient(circle at 30px 7px,var(--gold) 5px,transparent 6px) 0 0/40px 14px,
+  linear-gradient(transparent 6px,var(--pine2) 6px,var(--pine2) 8px,transparent 8px);
+  opacity:.9}
+.screen{display:none}
+.screen.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:rgba(9,20,34,.72);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:18px;backdrop-filter:blur(4px)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Home ---------- */
+.home-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media (max-width:900px){.home-grid{grid-template-columns:1fr}}
+.numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.ornament{position:relative;aspect-ratio:1/1.15;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-family:Georgia,serif;font-size:30px;font-weight:700;color:#fff;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 30%),var(--c,#c8102e);
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.35);
+  transition:transform .15s; border:0; padding:0; border-radius:50% 50% 48% 48%}
+.ornament::before{content:"";position:absolute;top:-9px;left:50%;width:22px;height:12px;transform:translateX(-50%);background:linear-gradient(#e9d28a,#a8892c);border-radius:4px 4px 2px 2px}
+.ornament:hover:not(.played){transform:translateY(-4px) rotate(-3deg)}
+.ornament.played{filter:grayscale(.7) brightness(.6);cursor:default}
+.ornament .who{font-size:11px;font-family:inherit;font-weight:600;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.ornament .thumb{position:absolute;inset:8%;border-radius:50%;background-size:cover;background-position:center;opacity:.55}
+.ornament .num{position:relative}
+.empty-state{text-align:center;padding:50px 20px}
+.empty-state h2{font-size:30px;margin:.2em 0}
+
+.scoreboard h3{margin:0 0 10px;font-size:22px}
+.team{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.team .swatch{width:14px;height:14px;border-radius:50%}
+.team .tname{flex:1;font-weight:600}
+.team .tscore{font-family:Georgia,serif;font-size:22px;color:var(--gold)}
+.team.leader{outline:2px solid var(--gold)}
+.team button{padding:.2em .55em;font-size:13px}
+.small{font-size:13px}
+
+/* ---------- Round ---------- */
+.round-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media (max-width:980px){.round-grid{grid-template-columns:1fr}}
+.stage{position:relative;width:min(100%,78vh);aspect-ratio:1/1;margin:0 auto;border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 6px #6b4a12,0 0 0 10px var(--gold),0 18px 40px rgba(0,0,0,.5);background:#000}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 40%)}
+.boxes{position:absolute;inset:0;display:grid;gap:2px;padding:0}
+.gift{position:relative;border-radius:6px;cursor:pointer;overflow:visible;perspective:400px;background:var(--g);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.25)}
+.gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:var(--r)}
+.gift::after{content:"";position:absolute;top:50%;left:0;right:0;height:16%;transform:translateY(-50%);background:var(--r)}
+.gift .bow{position:absolute;left:50%;top:50%;width:34%;height:22%;transform:translate(-50%,-50%);z-index:2;
+  background:radial-gradient(circle at 25% 50%,var(--r) 45%,transparent 47%),radial-gradient(circle at 75% 50%,var(--r) 45%,transparent 47%);
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.gift .cost{position:absolute;right:5%;top:5%;z-index:3;background:#fff8e6;color:#7a1020;border-radius:6px;padding:1px 6px;
+  font-weight:800;font-size:clamp(10px,1.4vw,15px);box-shadow:0 1px 2px rgba(0,0,0,.4);transform:rotate(6deg)}
+.gift:hover{filter:brightness(1.15)}
+.gift.locked{cursor:not-allowed;filter:grayscale(.6) brightness(.7)}
+.gift.opening{animation:pop .55s ease forwards;pointer-events:none}
+.gift.open{visibility:hidden;pointer-events:none}
+@keyframes pop{
+  0%{transform:scale(1)}
+  25%{transform:scale(1.12) rotate(-4deg)}
+  100%{transform:translateY(-60%) scale(.3) rotate(25deg);opacity:0}
+}
+.boxes.revealed .gift{animation:pop .6s ease forwards;pointer-events:none}
+.hud{display:flex;flex-direction:column;gap:14px}
+.points{text-align:center}
+.points .big{font-family:Georgia,serif;font-size:64px;line-height:1;color:var(--gold);text-shadow:0 3px 0 #7a540b}
+.points .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+.points .bar>div{height:100%;background:linear-gradient(90deg,var(--berry),var(--gold));transition:width .4s}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.07)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.guess-row{display:flex;gap:8px}
+.guess-row input{flex:1;min-width:0;font-size:18px}
+.feedback{min-height:24px;font-weight:600;text-align:center}
+.feedback.bad{color:#ff8a8a}
+.feedback.good{color:#8dffb0}
+.history{font-size:13px;color:var(--muted);max-height:120px;overflow:auto}
+.result{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(3,8,15,.72)}
+.result.show{display:flex;animation:fade .3s}
+.result .card{background:linear-gradient(180deg,#14304d,#0c1d30);border:2px solid var(--gold);border-radius:20px;padding:26px 30px;text-align:center;max-width:460px;width:92%}
+.result .card img{width:210px;height:210px;object-fit:cover;border-radius:50%;border:6px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.result .card h2{font-size:36px;margin:.3em 0 .1em}
+.result .card .pts{font-size:22px;color:var(--gold);font-weight:700}
+
+/* ---------- Setup ---------- */
+.drop{border:2px dashed rgba(242,193,78,.6);border-radius:16px;padding:28px;text-align:center;background:rgba(242,193,78,.05)}
+.drop.over{background:rgba(242,193,78,.15)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}
+.person{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.person.excluded{opacity:.45}
+.person.needs input[type=text]{border-color:#ff8a8a;background:rgba(255,80,80,.12)}
+.person .ph{aspect-ratio:1;border-radius:8px;background:#000 center/cover no-repeat;position:relative}
+.person .ph .badge{position:absolute;left:6px;top:6px;background:var(--berry);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.person .src{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person label{font-size:13px;display:flex;gap:6px;align-items:center}
+.settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 18px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<div class="app">
+  <header class="top">
+    <h1><small>The Office Christmas Mystery</small>Who's Under the Wrapping?</h1>
+    <div class="spacer"></div>
+    <button class="btn-ghost" data-go="home" id="navHome">🎄 Board</button>
+    <button class="btn-ghost" data-go="setup" id="navSetup">🎁 Host setup</button>
+  </header>
+  <div class="garland"></div>
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="home-grid">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h2 style="margin:0;font-size:26px">Pick a number</h2>
+          <span class="muted small" id="leftCount"></span>
+        </div>
+        <div class="numbers" id="numbers"></div>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div style="font-size:64px">🎁</div>
+          <h2>No mystery faces yet</h2>
+          <p class="muted">Open <b>Host setup</b> and load the team's photos to start.</p>
+          <button class="btn-gold" data-go="setup">Go to host setup</button>
+        </div>
+      </div>
+      <div class="panel scoreboard">
+        <h3>🏆 Scoreboard</h3>
+        <div id="teams"></div>
+        <div class="row" style="margin-top:10px">
+          <input id="newTeam" placeholder="Add a team or player" style="flex:1;min-width:0">
+          <button class="btn-green" id="addTeam">Add</button>
+        </div>
+        <p class="muted small" style="margin-top:14px">How to play: a team picks a number, then unwraps gift boxes to uncover the mystery colleague. Every box costs points, and the ones near the middle of the face cost the most. Guess the name to bank whatever points are left.</p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn-ghost small" id="resetGame">Reset scores &amp; numbers</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUND -->
+  <section class="screen" id="round">
+    <div class="round-grid">
+      <div>
+        <div class="stage" id="stage">
+          <img id="photo" alt="Mystery colleague">
+          <div class="boxes" id="boxes"></div>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <h2 style="margin:0" id="roundTitle">Mystery #1</h2>
+            <select id="playingTeam" title="Team playing this round"></select>
+          </div>
+        </div>
+        <div class="panel points">
+          <div class="muted small">POINTS STILL IN THE STOCKING</div>
+          <div class="big" id="pts">100</div>
+          <div class="bar"><div id="ptsBar" style="width:100%"></div></div>
+          <div class="legend" id="legend" style="margin-top:12px"></div>
+          <div class="muted small" style="margin-top:8px"><span id="openedCount">0</span> boxes unwrapped</div>
+        </div>
+        <div class="panel">
+          <div class="guess-row">
+            <input id="guess" list="names" placeholder="Who is it?" autocomplete="off">
+            <button class="btn-red" id="guessBtn">Guess</button>
+          </div>
+          <datalist id="names"></datalist>
+          <div class="feedback" id="feedback"></div>
+          <div class="history" id="history"></div>
+        </div>
+        <div class="panel row" style="justify-content:space-between">
+          <button class="btn-ghost small" id="giveUp">Reveal (0 pts)</button>
+          <button class="btn-ghost small" id="hostCorrect" title="For verbal guesses: award the remaining points">✔ Host: mark correct</button>
+          <button class="btn-ghost small" data-go="home">← Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="setup">
+    <div class="panel">
+      <h2 style="margin-top:0">🎁 Host setup</h2>
+      <p class="muted" style="margin-top:-6px">Photos stay on this computer: they're saved in this browser only and never uploaded anywhere.</p>
+      <div class="drop" id="drop">
+        <div style="font-size:40px">📸</div>
+        <p><b>Drop the photos here</b> (single images, a whole folder, or the .zip you get from Google Drive's “Download”).</p>
+        <div class="row" style="justify-content:center">
+          <label class="btn-gold" style="border-radius:999px;padding:.6em 1.2em;cursor:pointer">Choose photos<input type="file" id="filePick" accept="image/*,.zip,.heic,.HEIC" multiple hidden></label>
+          <label class="btn-ghost" style="border-radius:999px;padding:.6em 1.2em;cursor:pointer">Choose a folder<input type="file" id="folderPick" webkitdirectory multiple hidden></label>
+        </div>
+        <p class="muted small" id="loadStatus"></p>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-top:18px">
+        <div>
+          <b id="peopleCount">0 people</b> <span class="muted small" id="peopleNote"></span>
+        </div>
+        <div class="row">
+          <button class="btn-ghost small" id="shuffleNums">🔀 Shuffle numbers</button>
+          <button class="btn-ghost small" id="clearAll">Undo setup changes</button>
+          <button class="btn-green" id="doneSetup">Done, back to board</button>
+        </div>
+      </div>
+      <p class="muted small">Type the correct name under each photo. Untick anyone you want to leave out (duplicates are unticked for you). Photos with a red name box still need a name.</p>
+      <div class="people" id="people"></div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h3 style="margin-top:0">⚙️ Game settings</h3>
+      <div class="settings">
+        <label>Grid size<select id="setGrid"><option value="4">4 × 4 (16 boxes)</option><option value="5">5 × 5 (25 boxes)</option><option value="6">6 × 6 (36 boxes)</option><option value="7">7 × 7 (49 boxes)</option></select></label>
+        <label>Starting points per round<input type="number" id="setStart" min="10" step="10"></label>
+        <label>Cost of an edge box<input type="number" id="setMin" min="0"></label>
+        <label>Cost of a centre box<input type="number" id="setMax" min="1"></label>
+        <label>Penalty for a wrong guess<input type="number" id="setPenalty" min="0"></label>
+        <label>Accept first name only?<select id="setFirst"><option value="1">Yes</option><option value="0">No, full name</option></select></label>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="result" id="result">
+  <div class="card">
+    <div id="resEmoji" style="font-size:40px">🎉</div>
+    <img id="resImg" alt="">
+    <h2 id="resName"></h2>
+    <div class="pts" id="resPts"></div>
+    <p class="muted" id="resSub"></p>
+    <button class="btn-gold" id="resBack">Back to the board</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="roster.js" onerror="window.ROSTER=window.ROSTER||[]"></script>
+<script>
+/* ============================================================
+   Storage: IndexedDB for photos, localStorage for game state
+   ============================================================ */
+const DB_NAME='xmas-mystery-faces', STORE='people';
+function db(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbAll(){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE).objectStore(STORE).getAll();t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
+async function dbPut(p){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(p);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbDel(id){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbClear(){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).clear();t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+
+const DEFAULTS={grid:6,start:100,min:2,max:12,penalty:10,first:1};
+const S={
+  settings:Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem('xmf.settings')||'{}')),
+  game:JSON.parse(localStorage.getItem('xmf.game')||'null')||{played:{},teams:[{name:'Team Rudolph',score:0},{name:'Team Frosty',score:0}],turn:0},
+  people:[],     // {id,name,num,include,src,url,pos}
+  round:null
+};
+function saveSettings(){localStorage.setItem('xmf.settings',JSON.stringify(S.settings))}
+function saveGame(){localStorage.setItem('xmf.game',JSON.stringify(S.game))}
+
+/* ============================================================
+   Load people: IndexedDB (host setup) wins; else roster.js
+   ============================================================ */
+const OV_KEY='xmf.overrides';
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).reverse());
+const getOv=()=>JSON.parse(localStorage.getItem(OV_KEY)||'{}');
+async function loadPeople(){
+  let rows=[];
+  try{rows=await dbAll()}catch(e){console.warn(e)}
+  S.people.forEach(p=>p.blob&&p.url&&URL.revokeObjectURL(p.url));
+  const ov=getOv();
+  const roster=(window.ROSTER||[]).map((r,i)=>{const id=r.id||('r'+i);return Object.assign({id,name:r.name||(r.n?dec(r.n):''),num:r.num||i+1,include:r.include!==false,src:r.file,url:r.file,pos:r.pos,fromRoster:true},ov[id]||{})});
+  S.people=[...roster,...rows.map(r=>({...r,url:URL.createObjectURL(r.blob)}))];
+  S.source=rows.length?'setup':'roster';
+}
+const playable=()=>S.people.filter(p=>p.include&&p.name&&p.name.trim()).sort((a,b)=>a.num-b.num);
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(id==='home')renderHome();
+  if(id==='setup')renderSetup();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+/* ============================================================
+   HOME
+   ============================================================ */
+const ORN=['#c8102e','#1b7a4b','#d99a1e','#2a6fb0','#8e2bb0','#c8102e','#0f8f7a'];
+function renderHome(){
+  const list=playable();
+  const wrap=document.getElementById('numbers');wrap.innerHTML='';
+  document.getElementById('emptyState').style.display=list.length?'none':'block';
+  wrap.style.display=list.length?'grid':'none';
+  let left=0;
+  list.forEach((p,i)=>{
+    const done=S.game.played[p.id];
+    if(!done)left++;
+    const b=document.createElement('button');
+    b.className='ornament'+(done?' played':'');
+    b.style.setProperty('--c',ORN[i%ORN.length]);
+    b.innerHTML=done?`<div class="thumb" style="background-image:url('${p.url}')"></div><span class="num">${p.num}</span><span class="who num">${esc(p.name)}</span>`:`<span class="num">${p.num}</span>`;
+    b.title=done?`${p.name}: ${done.team||''} ${done.points} pts`:`Mystery #${p.num}`;
+    if(!done)b.onclick=()=>startRound(p);
+    wrap.appendChild(b);
+  });
+  document.getElementById('leftCount').textContent=list.length?`${left} of ${list.length} still wrapped`:'';
+  renderTeams();
+}
+function renderTeams(){
+  const t=document.getElementById('teams');t.innerHTML='';
+  const max=Math.max(...S.game.teams.map(x=>x.score),0);
+  S.game.teams.forEach((tm,i)=>{
+    const d=document.createElement('div');
+    d.className='team'+(max>0&&tm.score===max?' leader':'');
+    d.innerHTML=`<span class="swatch" style="background:${ORN[i%ORN.length]}"></span><span class="tname">${esc(tm.name)}</span><span class="tscore">${tm.score}</span>
+      <button class="btn-ghost" title="Adjust +5">+</button><button class="btn-ghost" title="Adjust −5">−</button><button class="btn-ghost" title="Remove">✕</button>`;
+    const [plus,minus,rm]=d.querySelectorAll('button');
+    plus.onclick=()=>{tm.score+=5;saveGame();renderTeams()};
+    minus.onclick=()=>{tm.score-=5;saveGame();renderTeams()};
+    rm.onclick=()=>{if(confirm(`Remove ${tm.name}?`)){S.game.teams.splice(i,1);saveGame();renderTeams()}};
+    t.appendChild(d);
+  });
+  if(!S.game.teams.length)t.innerHTML='<p class="muted small">No teams yet. Add one below (or just play solo).</p>';
+}
+document.getElementById('addTeam').onclick=()=>{
+  const i=document.getElementById('newTeam');const n=i.value.trim();if(!n)return;
+  S.game.teams.push({name:n,score:0});i.value='';saveGame();renderTeams();
+};
+document.getElementById('newTeam').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTeam').click()});
+document.getElementById('resetGame').onclick=()=>{
+  if(!confirm('Reset all scores and re-wrap every number?'))return;
+  S.game.played={};S.game.teams.forEach(t=>t.score=0);S.game.turn=0;saveGame();renderHome();
+};
+
+/* ============================================================
+   ROUND
+   ============================================================ */
+const GIFT=[['#c8102e','#f2c14e'],['#1b7a4b','#c8102e'],['#f2c14e','#c8102e'],['#2a6fb0','#f7f9fc'],['#f7f9fc','#c8102e'],['#7b2cbf','#f2c14e'],['#0f5132','#f2c14e']];
+function costFor(r,c,n){
+  const s=S.settings, m=(n-1)/2;
+  const ring=Math.max(Math.abs(r-m),Math.abs(c-m));      // 0 (or .5) at centre … m at edge
+  const idx=Math.floor(ring);                              // 0 = innermost ring
+  const lastIdx=Math.floor(m);                             // outermost ring
+  const tt=lastIdx===0?1:1-idx/lastIdx;
+  return Math.round(+s.min+(+s.max-+s.min)*tt);
+}
+function startRound(p){
+  const n=+S.settings.grid;
+  const teams=S.game.teams;
+  S.round={p,n,points:+S.settings.start,opened:new Set(),guesses:[],over:false,team:teams.length?teams[S.game.turn%teams.length].name:''};
+  document.getElementById('roundTitle').textContent=`Mystery #${p.num}`;
+  const img=document.getElementById('photo');img.src=p.url;img.style.setProperty('--pos',p.pos||'50% 40%');
+  // team select
+  const sel=document.getElementById('playingTeam');sel.innerHTML='';
+  sel.style.display=teams.length?'':'none';
+  teams.forEach(t=>{const o=document.createElement('option');o.textContent=t.name;o.value=t.name;sel.appendChild(o)});
+  sel.value=S.round.team;sel.onchange=()=>S.round.team=sel.value;
+  // boxes
+  const bx=document.getElementById('boxes');bx.innerHTML='';bx.classList.remove('revealed');
+  bx.style.gridTemplateColumns=`repeat(${n},1fr)`;bx.style.gridTemplateRows=`repeat(${n},1fr)`;
+  const costs=new Set();
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const cost=costFor(r,c,n);costs.add(cost);
+    const g=document.createElement('div');g.className='gift';
+    const [col,rib]=GIFT[(r*7+c*3)%GIFT.length];
+    g.style.setProperty('--g',`linear-gradient(135deg,${col},${shade(col,-18)})`);g.style.setProperty('--r',rib);
+    g.dataset.cost=cost;
+    g.innerHTML=`<div class="bow"></div><div class="cost">−${cost}</div>`;
+    g.onclick=()=>openBox(g);
+    bx.appendChild(g);
+  }
+  // legend
+  const lg=document.getElementById('legend');lg.innerHTML='';
+  [...costs].sort((a,b)=>b-a).forEach((c,i,arr)=>{const s=document.createElement('span');s.innerHTML=`<i style="background:${i===0?'#c8102e':i===arr.length-1?'#1b7a4b':'#f2c14e'}"></i>${i===0?'Centre':i===arr.length-1?'Edge':'Middle'} −${c}`;lg.appendChild(s)});
+  // names
+  const dl=document.getElementById('names');dl.innerHTML='';
+  [...new Set(playable().map(x=>x.name.trim()))].sort().forEach(nm=>{const o=document.createElement('option');o.value=nm;dl.appendChild(o)});
+  document.getElementById('guess').value='';
+  setFeedback('');document.getElementById('history').innerHTML='';
+  updateHud();go('round');
+  setTimeout(()=>document.getElementById('guess').focus(),300);
+}
+function openBox(g){
+  const R=S.round;if(!R||R.over||g.classList.contains('open')||g.classList.contains('opening'))return;
+  const cost=+g.dataset.cost;
+  if(cost>R.points){toast(`Not enough points for that box (${cost}). Time to guess!`);return}
+  R.points-=cost;R.opened.add(g);
+  g.classList.add('opening');sfx('open');
+  setTimeout(()=>{g.classList.remove('opening');g.classList.add('open')},540);
+  updateHud();
+}
+function updateHud(){
+  const R=S.round;
+  document.getElementById('pts').textContent=R.points;
+  document.getElementById('ptsBar').style.width=Math.max(0,R.points/ +S.settings.start*100)+'%';
+  document.getElementById('openedCount').textContent=R.opened.size;
+  document.querySelectorAll('#boxes .gift').forEach(g=>{if(!g.classList.contains('open'))g.classList.toggle('locked',+g.dataset.cost>R.points)});
+}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function isMatch(guess,name){
+  const g=norm(guess),n=norm(name);if(!g)return false;
+  const close=(a,b)=>a===b||(b.length>=5&&lev(a,b)<=1)||(b.length>=8&&lev(a,b)<=2);
+  if(close(g,n))return true;
+  if(+S.settings.first){
+    const first=n.split(' ')[0];
+    // only accept first name if it's unique among players
+    const dup=playable().filter(p=>norm(p.name).split(' ')[0]===first).length>1;
+    if(!dup&&close(g,first))return true;
+  }
+  return false;
+}
+function doGuess(){
+  const R=S.round;if(!R||R.over)return;
+  const inp=document.getElementById('guess');const v=inp.value.trim();if(!v)return;
+  if(isMatch(v,R.p.name)){finish(true);return}
+  const pen=+S.settings.penalty;
+  R.points=Math.max(0,R.points-pen);
+  R.guesses.push(v);
+  document.getElementById('history').innerHTML='Wrong guesses: '+R.guesses.map(esc).join(', ');
+  setFeedback(`Not ${esc(v)}! ${pen?`−${pen} points.`:''}`,'bad');sfx('wrong');
+  const stage=document.getElementById('stage');stage.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300});
+  inp.value='';inp.focus();updateHud();
+}
+document.getElementById('guessBtn').onclick=doGuess;
+document.getElementById('guess').addEventListener('keydown',e=>{if(e.key==='Enter')doGuess()});
+document.getElementById('giveUp').onclick=()=>{if(confirm('Reveal the mystery colleague for 0 points?'))finish(false)};
+document.getElementById('hostCorrect').onclick=()=>{if(confirm(`Award ${S.round.points} points for a correct (spoken) guess?`))finish(true)};
+function finish(correct){
+  const R=S.round;R.over=true;
+  const pts=correct?R.points:0;
+  const team=S.game.teams.find(t=>t.name===R.team);
+  if(team)team.score+=pts;
+  S.game.played[R.p.id]={points:pts,team:R.team||'',correct};
+  S.game.turn++;saveGame();
+  document.getElementById('boxes').classList.add('revealed');
+  setFeedback(correct?'Correct! 🎉':'Revealed','good');
+  setTimeout(()=>{
+    document.getElementById('resEmoji').textContent=correct?'🎉🎄🎉':'🎅';
+    document.getElementById('resImg').src=R.p.url;
+    document.getElementById('resName').textContent=R.p.name;
+    document.getElementById('resPts').textContent=correct?`+${pts} points${team?' for '+team.name:''}`:'No points this time';
+    document.getElementById('resSub').textContent=`${R.opened.size} box${R.opened.size===1?'':'es'} unwrapped${R.guesses.length?`, ${R.guesses.length} wrong guess${R.guesses.length>1?'es':''}`:''}.`;
+    document.getElementById('result').classList.add('show');
+    if(correct){confetti();sfx('win')}
+  },correct?700:500);
+}
+document.getElementById('resBack').onclick=()=>{document.getElementById('result').classList.remove('show');go('home')};
+function setFeedback(t,c){const f=document.getElementById('feedback');f.innerHTML=t;f.className='feedback '+(c||'')}
+
+/* ============================================================
+   SETUP
+   ============================================================ */
+const UNNAMED=/^(screenshot|img[_-]?\d|image|microsoftteams|photo|whatsapp|dsc|pxl|untitled|scan)/i;
+function guessName(file){
+  let b=file.split('/').pop().replace(/\.[^.]+$/,'');
+  b=b.replace(/^mug\s*photo\s*[-_ ]*/i,'').replace(/\bphoto\b/ig,'').replace(/[-_ ]*\(?\d+\)?$/,'').replace(/[_]+/g,' ').replace(/\s*-\s*/g,' ').trim();
+  if(!b||UNNAMED.test(b)||/^\d+$/.test(b))return '';
+  return b.split(/\s+/).map(w=>w.length<=2&&w===w.toUpperCase()?w:w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ').replace(/\bSs\b/,'SS');
+}
+async function toJpeg(blob){
+  const bmp=await createImageBitmap(blob);
+  const M=900, sc=Math.min(1,M/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+}
+async function unzip(file){
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);
+  let e=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('Not a zip file');
+  const count=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];const td=new TextDecoder();
+  for(let k=0;k<count;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name))continue;
+    const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true),start=off+30+lnl+lxl;
+    const data=buf.slice(start,start+csize);
+    let blob=new Blob([data]);
+    if(method===8)blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    else if(method!==0)continue;
+    out.push({name,blob});
+  }
+  return out;
+}
+async function ingest(files){
+  const st=document.getElementById('loadStatus');
+  let items=[];
+  for(const f of files){
+    const nm=f.webkitRelativePath||f.name;
+    if(/\.zip$/i.test(nm)){st.textContent=`Unzipping ${f.name}…`;try{items.push(...await unzip(f))}catch(e){toast('Could not open '+f.name)}}
+    else items.push({name:nm,blob:f});
+  }
+  items=items.filter(i=>/\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/i.test(i.name));
+  const existing=new Set(S.people.map(p=>norm(p.name)).filter(Boolean));
+  let maxNum=Math.max(0,...S.people.map(p=>p.num||0));
+  let ok=0,bad=[];
+  for(let i=0;i<items.length;i++){
+    const it=items[i];st.textContent=`Preparing photo ${i+1} of ${items.length}…`;
+    let jpg;try{jpg=await toJpeg(it.blob)}catch(e){bad.push(it.name.split('/').pop());continue}
+    const name=guessName(it.name);
+    const dupe=name&&existing.has(norm(name));
+    if(name)existing.add(norm(name));
+    const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,num:++maxNum,include:!dupe,src:it.name.split('/').pop(),blob:jpg,pos:'50% 40%'};
+    await dbPut(p);ok++;
+  }
+  st.innerHTML=`Added ${ok} photo${ok===1?'':'s'}.`+(bad.length?` <b style="color:#ff8a8a">Couldn't read ${bad.length}</b> (${bad.map(esc).join(', ')}). iPhone HEIC photos only open in Safari, so open this page in Safari to add them, or convert them to JPG first.`:'');
+  await loadPeople();renumber(false);renderSetup();
+}
+function renumber(shuffle){
+  const inc=S.people.filter(p=>p.include&&p.name);
+  const nums=inc.map((_,i)=>i+1);
+  if(shuffle)for(let i=nums.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+  else inc.sort((a,b)=>a.num-b.num);
+  inc.forEach((p,i)=>p.num=nums[i]);
+  let k=inc.length;S.people.filter(p=>!(p.include&&p.name)).forEach(p=>p.num=++k);
+  return Promise.all(S.people.map(p=>persist(p)));
+}
+const strip=p=>{const {url,...rest}=p;return rest};
+function renderSetup(){
+  const w=document.getElementById('people');w.innerHTML='';
+  const sorted=[...S.people].sort((a,b)=>a.num-b.num);
+  sorted.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='person'+(p.include?'':' excluded')+(p.include&&!p.name?' needs':'');
+    d.innerHTML=`<div class="ph" style="background-image:url('${p.url}')">${p.include&&p.name?`<span class="badge">#${p.num}</span>`:''}</div>
+      <input type="text" value="${esc(p.name||'')}" placeholder="Name needed">
+      <div class="src" title="${esc(p.src||'')}">${esc(p.src||'')}</div>
+      <div class="row" style="justify-content:space-between">
+        <label><input type="checkbox" ${p.include?'checked':''}> In the game</label>
+        ${p.fromRoster?'':'<button class="btn-ghost small" style="padding:.2em .6em">Delete</button>'}
+      </div>`;
+    const [nameI]=d.querySelectorAll('input[type=text]');const cb=d.querySelector('input[type=checkbox]');const del=d.querySelector('button');
+    nameI.onchange=async()=>{p.name=nameI.value.trim();await persist(p);await renumber(false);renderSetup()};
+    cb.onchange=async()=>{p.include=cb.checked;await persist(p);await renumber(false);renderSetup()};
+    if(del)del.onclick=async()=>{await dbDel(p.id);await loadPeople();await renumber(false);renderSetup()};
+    w.appendChild(d);
+  });
+  const inc=playable().length,need=S.people.filter(p=>p.include&&!p.name).length,out=S.people.filter(p=>!p.include).length;
+  document.getElementById('peopleCount').textContent=`${inc} in the game`;
+  document.getElementById('peopleNote').textContent=[need?`${need} need a name`:'',out?`${out} left out`:'',].filter(Boolean).join(' · ');
+  const s=S.settings;
+  document.getElementById('setGrid').value=s.grid;document.getElementById('setStart').value=s.start;
+  document.getElementById('setMin').value=s.min;document.getElementById('setMax').value=s.max;
+  document.getElementById('setPenalty').value=s.penalty;document.getElementById('setFirst').value=s.first;
+}
+async function persist(p){if(p.fromRoster){const ov=getOv();ov[p.id]={name:p.name,include:p.include,num:p.num};localStorage.setItem(OV_KEY,JSON.stringify(ov));return}await dbPut(strip(p))}
+['setGrid','setStart','setMin','setMax','setPenalty','setFirst'].forEach(id=>{
+  document.getElementById(id).onchange=e=>{const k={setGrid:'grid',setStart:'start',setMin:'min',setMax:'max',setPenalty:'penalty',setFirst:'first'}[id];S.settings[k]=+e.target.value;saveSettings();toast('Saved')};
+});
+document.getElementById('filePick').onchange=e=>ingest([...e.target.files]);
+document.getElementById('folderPick').onchange=e=>ingest([...e.target.files]);
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',async e=>{
+  const files=[];
+  const entries=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(entries.length){
+    const walk=async en=>{if(en.isFile)files.push(await new Promise(r=>en.file(r)));else if(en.isDirectory){const rd=en.createReader();let batch;do{batch=await new Promise(r=>rd.readEntries(r));for(const b of batch)await walk(b)}while(batch.length)}};
+    for(const en of entries)await walk(en);
+  }else files.push(...e.dataTransfer.files);
+  ingest(files);
+});
+document.getElementById('shuffleNums').onclick=async()=>{
+  if(Object.keys(S.game.played).length&&!confirm('Some numbers were already played. Shuffle anyway? (Played status stays with each person.)'))return;
+  await renumber(true);renderSetup();toast('Numbers shuffled 🔀');
+};
+document.getElementById('clearAll').onclick=async()=>{if(!confirm('Remove photos added in this browser and undo name edits? (Photos in the photos folder stay.)'))return;await dbClear();localStorage.removeItem(OV_KEY);await loadPeople();renderSetup()};
+document.getElementById('doneSetup').onclick=()=>go('home');
+
+/* ============================================================
+   Effects: snow, confetti, sound
+   ============================================================ */
+(function snow(){
+  const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,f=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+  for(let i=0;i<140;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.6+.25,d:Math.random()*Math.PI*2});
+  (function t(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.8)';
+    f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    requestAnimationFrame(t)})();
+})();
+function confetti(){
+  const c=document.getElementById('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#c8102e','#f2c14e','#1b7a4b','#fff','#2a6fb0'];
+  const P=[...Array(180)].map(()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-16-4,r:Math.random()*7+4,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let n=0;(function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++n<170)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})();
+}
+let AC;
+function sfx(kind){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const now=AC.currentTime;
+  const tone=(f,t,d,type='sine',v=.15)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,now+t);g.gain.exponentialRampToValueAtTime(.001,now+t+d);o.connect(g).connect(AC.destination);o.start(now+t);o.stop(now+t+d)};
+  if(kind==='open'){tone(1320,0,.12,'triangle',.08);tone(1760,.05,.15,'triangle',.06)}
+  if(kind==='wrong'){tone(220,0,.25,'sawtooth',.07);tone(180,.12,.3,'sawtooth',.07)}
+  if(kind==='win'){[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>f&&tone(f,i*.14,.22,'triangle',.12))}
+}
+
+/* ============================================================
+   Utils + boot
+   ============================================================ */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v+v*p/100)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+(async()=>{await loadPeople();go('home')})();
+</script>
+</body>
+</html>
