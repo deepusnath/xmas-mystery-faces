@@ -82,7 +82,17 @@ header.top .spacer{flex:1}
 .team .swatch{width:14px;height:14px;border-radius:50%}
 .team .tname{flex:1;font-weight:600}
 .team .tscore{font-family:Georgia,serif;font-size:22px;color:var(--gold)}
-.team.leader{outline:2px solid var(--gold)}
+.team{cursor:pointer;transition:all .25s}
+.team .crown{font-size:16px;margin-left:-2px}
+.team.next{background:linear-gradient(90deg,#f6d77e,#e0a93a);color:#3a1200;transform:scale(1.04);box-shadow:0 0 0 3px #fff3c4,0 0 22px rgba(255,215,110,.75);animation:glow 1.6s ease-in-out infinite}
+.team.next .tscore{color:#5a0a0f}
+.team.next .tname::before{content:"▶ ";}
+.team.next button{color:#3a1200;border-color:rgba(58,18,0,.35)}
+@keyframes glow{50%{box-shadow:0 0 0 3px #fff3c4,0 0 34px rgba(255,215,110,1)}}
+.upnext{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,rgba(246,215,126,.95),rgba(224,169,58,.95));color:#3a1200;box-shadow:0 0 24px rgba(255,215,110,.45)}
+.upnext .lbl{font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+.upnext .who{font-family:Cinzel,Georgia,serif;font-weight:800;font-size:clamp(22px,3vw,34px);line-height:1}
+.upnext .then{margin-left:auto;font-size:13px;font-weight:600;opacity:.8;text-align:right}
 .team button{padding:.2em .55em;font-size:13px}
 .small{font-size:13px}
 
@@ -179,6 +189,7 @@ kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-size:1
           <h2 class="gold" style="margin:0;font-size:28px">Pick a number</h2>
           <span class="muted small" id="leftCount"></span>
         </div>
+        <div class="upnext" id="upnext" style="display:none"></div>
         <div class="numbers" id="numbers"></div>
         <div class="empty-state" id="emptyState" style="display:none">
           <div style="font-size:64px">🎁</div>
@@ -379,15 +390,19 @@ function renderHome(){
 function renderTeams(){
   const t=document.getElementById('teams');t.innerHTML='';
   const max=Math.max(...S.game.teams.map(x=>x.score),0);
+  const T=S.game.teams.length, nx=T?S.game.turn%T:-1;
+  const un=document.getElementById('upnext');
+  if(T&&un){const after=T>1?S.game.teams[(nx+1)%T].name:'';un.style.display='flex';un.innerHTML=`<span style="font-size:30px">🎅</span><div><div class="lbl">Up next</div><div class="who">${esc(S.game.teams[nx].name)}</div></div>${after?`<div class="then">then<br><b>${esc(after)}</b></div>`:''}`}else if(un)un.style.display='none';
   S.game.teams.forEach((tm,i)=>{
     const d=document.createElement('div');
-    d.className='team'+(max>0&&tm.score===max?' leader':'');
-    d.innerHTML=`<span class="swatch" style="background:${ORN[i%ORN.length]}"></span><span class="tname">${esc(tm.name)}</span><span class="tscore">${tm.score}</span>
+    d.className='team'+(i===nx?' next':'');d.title='Click to make this team play next';
+    d.onclick=e=>{if(e.target.closest('button'))return;S.game.turn=i;saveGame();renderTeams()};
+    d.innerHTML=`<span class="swatch" style="background:${ORN[i%ORN.length]}"></span><span class="tname">${esc(tm.name)}</span>${max>0&&tm.score===max?'<span class="crown" title="Leading">👑</span>':''}<span class="tscore">${tm.score}</span>
       <button class="btn-ghost" title="Adjust +5">+</button><button class="btn-ghost" title="Adjust −5">−</button><button class="btn-ghost" title="Remove">✕</button>`;
     const [plus,minus,rm]=d.querySelectorAll('button');
     plus.onclick=()=>{tm.score+=5;saveGame();renderTeams()};
     minus.onclick=()=>{tm.score-=5;saveGame();renderTeams()};
-    rm.onclick=()=>{if(confirm(`Remove ${tm.name}?`)){S.game.teams.splice(i,1);saveGame();renderTeams()}};
+    rm.onclick=()=>{if(confirm(`Remove ${tm.name}?`)){const T=S.game.teams.length,nx=S.game.turn%T;S.game.teams.splice(i,1);S.game.turn=S.game.teams.length?(i<nx?nx-1:nx)%S.game.teams.length:0;saveGame();renderTeams()}};
     t.appendChild(d);
   });
   if(!S.game.teams.length)t.innerHTML='<p class="muted small">No teams yet. Add one below (or just play solo).</p>';
@@ -424,7 +439,7 @@ function startRound(p){
   const sel=document.getElementById('playingTeam');sel.innerHTML='';
   sel.style.display=teams.length?'':'none';
   teams.forEach(t=>{const o=document.createElement('option');o.textContent=t.name;o.value=t.name;sel.appendChild(o)});
-  sel.value=S.round.team;sel.onchange=()=>S.round.team=sel.value;
+  sel.value=S.round.team;sel.onchange=()=>{S.round.team=sel.value;S.game.turn=teams.findIndex(t=>t.name===sel.value);saveGame()};
   // boxes
   const bx=document.getElementById('boxes');bx.innerHTML='';bx.classList.remove('revealed');
   bx.style.gridTemplateColumns=`repeat(${n},1fr)`;bx.style.gridTemplateRows=`repeat(${n},1fr)`;
